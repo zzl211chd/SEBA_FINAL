@@ -97,7 +97,9 @@ if __name__ == '__main__':
     parser.add_argument("--start", type=int, default=0, help="start frame")
     parser.add_argument("--length", type=int, default=100000, help="number of frames to process")
 
-    parser.add_argument('--sger', action='store_true')
+    trajectory = parser.add_mutually_exclusive_group()
+    trajectory.add_argument('--sger', action='store_true')
+    trajectory.add_argument('--scer', action='store_true')
     parser.add_argument('--sgcr', action='store_true')
     parser.add_argument('--seed', type=int)
     args = parser.parse_args()
@@ -110,12 +112,15 @@ if __name__ == '__main__':
         np.random.seed(args.seed)
         torch.manual_seed(args.seed)
         open3d.utility.random.seed(args.seed)
-    if args.sger or args.sgcr:
+    if args.sger or args.scer or args.sgcr:
         import sys
         from pathlib import Path
         sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-    if args.sger:
-        from SGER import Selector
+    if args.sger or args.scer:
+        if args.scer:
+            from SCER import Selector
+        else:
+            from SGER import Selector
         selector=Selector(args)
     if args.sgcr:
         from SGCR import Policy
@@ -137,7 +142,7 @@ if __name__ == '__main__':
             args.image_size = [image.shape[2], image.shape[3]]
             hi2 = Hi2(args)
 
-            if args.sger:
+            if args.sger or args.scer:
                 hi2.backend.selector=selector
             if args.sgcr:
                 hi2.gs.policy=hi2.gs.gaussians.policy=policy

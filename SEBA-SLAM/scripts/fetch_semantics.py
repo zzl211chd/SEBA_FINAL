@@ -4,12 +4,24 @@ from pathlib import Path
 import argparse, hashlib, urllib.request
 
 p = argparse.ArgumentParser()
+p.add_argument("--scer", action="store_true")
 p.add_argument("--sger", action="store_true")
 p.add_argument("--sgcr", action="store_true")
 args = p.parse_args()
-if not (args.sger or args.sgcr):
-    p.error("Specify --sger and/or --sgcr")
+if not (args.sger or args.scer or args.sgcr):
+    p.error("Specify --scer, --sger or --sgcr")
 for enabled, module, name, revision, checks in [
+    (
+        args.scer,
+        "SCER",
+        "segformer-b0-ade20k",
+        "nvidia/segformer-b0-finetuned-ade-512-512/resolve/489d5cd81a0b59fab9b7ea758d3548ebe99677da",
+        [
+            "209caa9091e4632f7c8883c11170cd08ad29af68b23c09590aa4a5befb1a2a7f",
+            "8039d1d210abaa7117ad78e58cdfd6141a2ec72c03dae891b3cd76737e422c6c",
+            "6ae39addd01de6b1b8bde2cf677d43a5cd733424b8d186de3f95d1c51fee23f9",
+        ],
+    ),
     (
         args.sger,
         "SGER",

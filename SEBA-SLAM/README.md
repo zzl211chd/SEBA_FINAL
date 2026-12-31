@@ -1,13 +1,13 @@
 # SEBA-SLAM · 运行与评估
 
-[部署](../README.md) · [SGER](../SGER/README.md) · [SGCR](../SGCR/README.md) · [原版文档](UPSTREAM.md)
+[部署](../README.md) · [SCER](../SCER/README.md) · [SGER](../SGER/README.md) · [SGCR](../SGCR/README.md) · [原版文档](UPSTREAM.md)
 
 ```mermaid
 flowchart LR
  A[原版 RGB 流与标定] --> B[HI-SLAM2 前端]
  B --> C[关键帧与图约束]
  C --> D[最终全局 BA]
- E[SGER 可选] -->|等量重连| D
+ E[SCER 或 SGER 或关闭] -->|等量重连| D
  B --> F[在线高斯建图]
  D --> G[地图精修]
  F --> G
@@ -17,7 +17,9 @@ flowchart LR
  I --> J[原版 TSDF 与网格评估]
 ```
 
-SGER 在最终第二轮 BA 前修改图。SGCR 在在线建图和精修两阶段工作。两者都关闭时不导入语义模块，不检查语义权重或缓存。开启后仍使用原版跟踪、建图损失和评估函数。联合运行时更新后的位姿会影响地图，独立开关不代表数值效果彼此独立。
+轨迹侧在 SCER（R57-A，语义覆盖折扣）和 SGER（R57-C，双向语义辨识度）之间选一，或同时关闭。两者共享相同的几何评分规则，在第二轮全局 BA 前等量重连。批处理、语义准备和 demo.py 均拒绝同时启用 --scer 与 --sger。SGCR 在在线建图和精修两阶段工作。轨迹与地图模块都关闭时不导入语义模块，不检查语义权重或缓存。开启后仍使用原版跟踪、建图损失和评估函数。联合运行时更新后的位姿会影响地图，独立开关不代表数值效果彼此独立。
+
+联合版路径为 SEBA（SGER + SGCR）和 SEBA_SCER（SCER + SGCR）。详见[六种运行组合](../README.md)。只有权重下载工具可以一次获取两套轨迹模型。运行和准备语义时要分别调用。直接运行 demo.py 时自行指定不同的 --output。
 
 ## 输入
 
@@ -29,13 +31,16 @@ SGER 在最终第二轮 BA 前修改图。SGCR 在在线建图和精修两阶段
 | ScanNet | `data/ScanNet/scene0059_00/{color,calib.txt,traj.txt}`，保留原版场景筛选 |
 | TUM | `data/TUM_RGBD/processed/freiburg1_desk/{colors,calib.txt,traj_tum.txt}`，也支持 `data/TUM/<场景>/` 同样内容 |
 
+ScanNet 若原始名称未补零，需要先在独立输入副本按真实 ID 补零排序并从 pose 重建按 ID 对齐的有效轨迹，保留全部 RGB，只跳过无效 GT。脚本按字符串排序，不自动修复错序。所有组使用同一份输入与 GT，输入变化后重建各自缓存。
+
 ## 准备语义预测
 
-仅 baseline 可跳过整节。语义生成可用单独的 Python 环境，需已有 PyTorch、torchvision、Pillow、NumPy、OpenCV。采用实验使用的 Transformers 版本。SLAM 运行环境需 SciPy、OpenCV 和 Pillow。权重下载脚本校验固定版本的 SHA-256。离线服务器可复制已下载的两个 models 目录。
+仅 baseline 可跳过整节。语义生成可用单独的 Python 环境，需已有 PyTorch、torchvision、Pillow、NumPy、OpenCV。采用实验使用的 Transformers 版本。SLAM 运行环境需 SciPy、OpenCV 和 Pillow。权重下载脚本校验固定版本的 SHA-256。离线服务器可复制已下载的各模块的 models 目录。
 
 ```bash
 python -m pip install 'transformers==4.44.2' safetensors
-python scripts/fetch_semantics.py --sger --sgcr
+python scripts/fetch_semantics.py --scer --sger --sgcr
+python scripts/run_replica.py --scene office0 --prepare --scer
 python scripts/run_replica.py --scene office0 --prepare --sger --sgcr
 python scripts/run_scannet.py --scene scene0059_00 --prepare --sger --sgcr
 python scripts/run_tum.py --scene freiburg1_desk --prepare --sger --sgcr
@@ -45,11 +50,13 @@ python scripts/run_tum.py --scene freiburg1_desk --prepare --sger --sgcr
 
 ## 完整运行
 
-以下四条命令使用相同 seed。开始消融前请切回原版 SLAM 环境。
+以下六条命令使用相同 seed。开始消融前请切回原版 SLAM 环境。
 
 ```bash
 python scripts/run_replica.py --scene office0 --seed 43
 python scripts/run_replica.py --scene office0 --seed 43 --sger
+python scripts/run_replica.py --scene office0 --seed 43 --scer
+python scripts/run_replica.py --scene office0 --seed 43 --scer --sgcr
 python scripts/run_replica.py --scene office0 --seed 43 --sgcr
 python scripts/run_replica.py --scene office0 --seed 43 --sger --sgcr
 ```
@@ -79,6 +86,8 @@ outputs/
 │   ├── seed/                     未传 --seed
 │   └── seed_43/
 │       ├── baseline/
+│       ├── SCER/
+│       ├── SEBA_SCER/
 │       ├── SGER/
 │       ├── SGCR/
 │       └── SEBA/
@@ -102,4 +111,4 @@ ScanNet 保留 0000、0054、0059、0106、0169、0181、0207、0233 的原版�
 
 ## 核验边界
 
-上游固定在 [76c833c](https://github.com/Willyzw/HI-SLAM2/tree/76c833c7d8ed474f0f3ba18056c1803e032a537f)。核验脚本比较运行脚本去掉开关和路径包装后的语法树、评估与预处理源码、关键配置及 DROID 权重，并检查 24 种输出路由。它不能替代真实场景的数值复现。正式消融前应在同一环境用一个场景核对原版和 baseline 的产物清单、评估帧和指标波动。
+上游固定在 [76c833c](https://github.com/Willyzw/HI-SLAM2/tree/76c833c7d8ed474f0f3ba18056c1803e032a537f)。核验脚本比较运行脚本去掉开关和路径包装后的语法树、评估与预处理源码、关键配置及 DROID 权重，并检查 36 种输出路由及轨迹互斥。它不能替代真实场景的数值复现。正式消融前应在同一环境用一个场景核对原版和 baseline 的产物清单、评估帧和指标波动。

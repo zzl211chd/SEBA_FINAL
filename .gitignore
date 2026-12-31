@@ -10,3 +10,5 @@ SEBA-SLAM/data
 SEBA-SLAM/outputs
 SEBA-SLAM/pretrained_models/*
 !SEBA-SLAM/pretrained_models/droid.pth
+SCER/cache
+SCER/models

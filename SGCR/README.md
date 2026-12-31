@@ -1,5 +1,7 @@
 # SGCR · Semantic-Guided Capacity Reallocation
 
+轨迹侧提供 [SCER（R57-A，语义覆盖感知）](../SCER/README.md) 与 [SGER（R57-C，双向语义辨识度）](../SGER/README.md) 两个互斥版本。可任选其一搭配 SGCR，输出分别为 SEBA_SCER 和 SEBA。
+
 语义引导高斯容量重分配。对应冻结实验 J3。[返回运行指南](../SEBA-SLAM/README.md)
 
 ```mermaid

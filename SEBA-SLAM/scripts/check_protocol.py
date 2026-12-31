@@ -51,6 +51,8 @@ def check():
     for ds in ("Replica", "ScanNet", "TUM"):
         for mode, flags in [
             ("baseline", []),
+            ("SCER", ["--scer"]),
+            ("SEBA_SCER", ["--scer", "--sgcr"]),
             ("SGER", ["--sger"]),
             ("SGCR", ["--sgcr"]),
             ("SEBA", ["--sger", "--sgcr"]),
@@ -70,7 +72,20 @@ def check():
                         "--imagedir",
                         "foo",
                     ]
-    print("PASS: native dataset commands, evaluation, weights and 24 output routes")
+    import contextlib, io
+
+    with patch.object(
+        sys, "argv", ["check", "--scer", "--sger"]
+    ), contextlib.redirect_stderr(io.StringIO()):
+        try:
+            Variant("Replica")
+        except SystemExit as exc:
+            assert exc.code == 2
+        else:
+            raise AssertionError("SCER and SGER must be mutually exclusive")
+    print(
+        "PASS: native dataset commands, evaluation, weights, 36 output routes and trajectory exclusion"
+    )
 
 
 if __name__ == "__main__":
