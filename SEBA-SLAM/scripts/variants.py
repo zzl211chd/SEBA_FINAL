@@ -28,7 +28,7 @@ class Variant:
         if a.scer:
             mode = "SEBA_SCER" if a.sgcr else "SCER"
         else:
-            mode = ("baseline", "SGER", "SGCR", "SEBA")[a.sger + 2 * a.sgcr]
+            mode = ("baseline", "SGER", "SGCR", "SEBA_SGER")[a.sger + 2 * a.sgcr]
         self.flags = (" --scer" if a.scer else " --sger" if a.sger else "") + (
             " --sgcr" if a.sgcr else ""
         )

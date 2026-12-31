@@ -15,9 +15,9 @@
 | SGER | SGER | 关 | `--sger` |
 | SGCR | 关 | SGCR | `--sgcr` |
 | SEBA_SCER | SCER | SGCR | `--scer --sgcr` |
-| SEBA | SGER | SGCR | `--sger --sgcr` |
+| SEBA_SGER | SGER | SGCR | `--sger --sgcr` |
 
-比较两个轨迹版本时，baseline 和 SGCR 可以在相同输入、种子、代码与评估协议下共享。原有 SEBA 输出路径不变。
+比较两个轨迹版本时，baseline 和 SGCR 可以在相同输入、种子、代码与评估协议下共享。SEBA 有两个联合版本，分别以所用轨迹模块命名。旧目录 `SEBA/` 仅对应 SGER + SGCR，确认配置后将其迁移为 `SEBA_SGER/`。目标已存在时须先逐项核对，禁止覆盖或混合结果。
 
 ## 迁移到已安装 HI-SLAM2 的服务器
 

@@ -73,7 +73,7 @@ python scripts/run_tum.py --scene freiburg1_desk --seed 43 --scer
 python ../SCER/prepare.py --imagedir data/ScanNet/scene0059_00/color --cropborder 12 --model ../SCER/models/segformer-b0-ade20k
 ```
 
-缓存为 `SCER/cache/<场景>/<起始帧>/`。批处理单模块输出为 `outputs/Replica/seed_43/SCER/office0/`，联合输出为 `outputs/Replica/seed_43/SEBA_SCER/office0/`。核对 log.txt 的 SCER 行、候选数量、实际替换对数和有向边总数。禁止与 --sger 同时运行。
+缓存为 `SCER/cache/<场景>/<起始帧>/`。批处理单模块输出为 `outputs/Replica/seed_43/SCER/office0/`，联合输出为 `outputs/Replica/seed_43/SEBA_SCER/office0/`。核对 log.txt 的 SCER 行、候选数量、实际替换对数和有向边总数。禁止与 --sger 同时运行。另一联合版本 SGER + SGCR 写入 `SEBA_SGER/`。
 
 ## 核验范围
 

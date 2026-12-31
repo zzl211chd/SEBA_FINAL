@@ -19,7 +19,7 @@ flowchart LR
 
 轨迹侧在 SCER（R57-A，语义覆盖折扣）和 SGER（R57-C，双向语义辨识度）之间选一，或同时关闭。两者共享相同的几何评分规则，在第二轮全局 BA 前等量重连。批处理、语义准备和 demo.py 均拒绝同时启用 --scer 与 --sger。SGCR 在在线建图和精修两阶段工作。轨迹与地图模块都关闭时不导入语义模块，不检查语义权重或缓存。开启后仍使用原版跟踪、建图损失和评估函数。联合运行时更新后的位姿会影响地图，独立开关不代表数值效果彼此独立。
 
-联合版路径为 SEBA（SGER + SGCR）和 SEBA_SCER（SCER + SGCR）。详见[六种运行组合](../README.md)。只有权重下载工具可以一次获取两套轨迹模型。运行和准备语义时要分别调用。直接运行 demo.py 时自行指定不同的 --output。
+联合版路径为 SEBA_SGER（SGER + SGCR）和 SEBA_SCER（SCER + SGCR）。详见[六种运行组合](../README.md)。只有权重下载工具可以一次获取两套轨迹模型。运行和准备语义时要分别调用。直接运行 demo.py 时自行指定不同的 --output。
 
 ## 输入
 
@@ -50,15 +50,15 @@ python scripts/run_tum.py --scene freiburg1_desk --prepare --sger --sgcr
 
 ## 完整运行
 
-以下六条命令使用相同 seed。开始消融前请切回原版 SLAM 环境。
+每个场景按 baseline、SGER、SCER、SGCR、SEBA_SGER、SEBA_SCER 串行完成六组。以下六条命令使用相同 seed。开始消融前请切回原版 SLAM 环境。
 
 ```bash
 python scripts/run_replica.py --scene office0 --seed 43
 python scripts/run_replica.py --scene office0 --seed 43 --sger
 python scripts/run_replica.py --scene office0 --seed 43 --scer
-python scripts/run_replica.py --scene office0 --seed 43 --scer --sgcr
 python scripts/run_replica.py --scene office0 --seed 43 --sgcr
 python scripts/run_replica.py --scene office0 --seed 43 --sger --sgcr
+python scripts/run_replica.py --scene office0 --seed 43 --scer --sgcr
 ```
 
 ScanNet 与 TUM 使用相同开关。以下是联合版的单场景例子。
@@ -90,7 +90,7 @@ outputs/
 │       ├── SEBA_SCER/
 │       ├── SGER/
 │       ├── SGCR/
-│       └── SEBA/
+│       └── SEBA_SGER/
 │           ├── meshes/
 │           └── office0/
 ├── ScanNet/                      相同层次

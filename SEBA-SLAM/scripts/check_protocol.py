@@ -55,7 +55,7 @@ def check():
             ("SEBA_SCER", ["--scer", "--sgcr"]),
             ("SGER", ["--sger"]),
             ("SGCR", ["--sgcr"]),
-            ("SEBA", ["--sger", "--sgcr"]),
+            ("SEBA_SGER", ["--sger", "--sgcr"]),
         ]:
             for seed, option in [("seed", []), ("seed_43", ["--seed", "43"])]:
                 with patch.object(sys, "argv", ["check", *flags, *option]), patch(
