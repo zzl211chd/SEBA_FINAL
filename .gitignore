@@ -1,0 +1,12 @@
+**/__pycache__/
+*.py[cod]
+.DS_Store
+**/.ipynb_checkpoints/
+SGER/cache
+SGER/models
+SGCR/cache
+SGCR/models
+SEBA-SLAM/data
+SEBA-SLAM/outputs
+SEBA-SLAM/pretrained_models/*
+!SEBA-SLAM/pretrained_models/droid.pth

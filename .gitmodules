@@ -1,0 +1,12 @@
+[submodule "SEBA-SLAM/thirdparty/lietorch"]
+	path = SEBA-SLAM/thirdparty/lietorch
+	url = https://github.com/princeton-vl/lietorch
+[submodule "SEBA-SLAM/thirdparty/eigen"]
+	path = SEBA-SLAM/thirdparty/eigen
+	url = https://gitlab.com/libeigen/eigen.git
+[submodule "SEBA-SLAM/thirdparty/simple-knn"]
+	path = SEBA-SLAM/thirdparty/simple-knn
+	url = https://gitlab.inria.fr/bkerbl/simple-knn.git
+[submodule "SEBA-SLAM/thirdparty/diff-gaussian-rasterization/third_party/glm"]
+	path = SEBA-SLAM/thirdparty/diff-gaussian-rasterization/third_party/glm
+	url = https://github.com/g-truc/glm.git
