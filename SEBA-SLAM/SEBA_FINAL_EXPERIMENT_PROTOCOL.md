@@ -1,39 +1,86 @@
-# SEBA_FINAL 实验运行与交付规范 v2 · CK3
+# SEBA_FINAL 实验任务单与验收规范 v3 · CK3 + SGCR
 
-## 0　论文实验任务单
+## 0　主实验进度
 
-当前暂停，未提交新任务。正式四组固定为 baseline、SGER_CK3、SGCR、SEBA_SGER_CK3。历史 SGER (K=2)、SCER 及对应联合版保留对照身份，不移动、不覆盖、不作为最终联合组。SGER_K3 是关闭语义删边的独立消融。旧实验任务单及进度记录在服务器版本备份中保留。
+**暂停中，未发起新实验。** 完整运行共 176 组，已完成 33 组（18.75%），待完成 143 组。先补 ScanNet 0059、0207、0169 的联合版。运行前核对磁盘、环境和第 3 节命令。历史输出保留原路径。
 
-### 0.1　种子 43 进度
+论文中的 **SEBA** 固定为 **SGER_CK3 + SGCR（J3）**。唯一结果标识为数据集、场景、seed、模式。每场每个指定 seed 都跑以下四组。
 
-| 数据集 | baseline | SGER_CK3 | SGCR | SEBA_SGER_CK3 | 待完成 |
-|---|---:|---:|---:|---:|---:|
-| Replica | 8/8 | 0/8 | 8/8 | 0/8 | 16 |
-| TUM | 4/4 | 0/4 | 4/4 | 0/4 | 8 |
-| ScanNet | 3/8 | 3/8 | 3/8 | 0/8 | 23 |
-| 总计 | 15/20 | 3/20 | 15/20 | 0/20 | 47 |
+| 顺序 | 模式目录 | 轨迹 | 地图 | 参数 |
+|---|---|---|---|---|
+| 1 | baseline | 关 | 关 | 无 |
+| 2 | SGER_CK3 | CK3 | 关 | `--sger-ck3` |
+| 3 | SGCR | 关 | J3 | `--sgcr` |
+| 4 | SEBA_SGER_CK3 | CK3 | J3 | `--sger-ck3 --sgcr` |
 
-已有 33/80 组按输入、配置、版本、评估及验收记录复核后复用。历史数据位于 run_records/replica43、night01、k3_0059、k3_0207_0169。用数据集、场景、seed、模式联合去重，不能将 102 组历史产物全部计入主表。
+| 数据集 | 场景 | 种子 | 总组数 | 已完成 | 剩余 |
+|---|---:|---|---:|---:|---:|
+| Replica | 8 | 43、42、44 | 96 | 16 | 80 |
+| TUM | 4 | 43、42、44 | 48 | 8 | 40 |
+| ScanNet | 8 | 43 | 32 | 9 | 23 |
+| 合计 | 20 | | 176 | 33 | 143 |
 
-| 场景 | 进度 | 下一步 |
+### 0.1　逐场勾选
+
+每格按 **baseline、SGER_CK3、SGCR、SEBA_SGER_CK3** 排列。✅ 已有通过历史验收的质量结果，□ 待做，△ 待复核，× 失败，— 不安排。性能单独验收。新结果按第 4 节验收后再打勾，同时更新汇总、失败记录、对应 attempt 路径及下一项。
+
+| 数据集 | 场景 | 43 | 42 | 44 |
+|---|---|---|---|---|
+| Replica | room0 | ✅ □ ✅ □ | □ □ □ □ | □ □ □ □ |
+| Replica | room1 | ✅ □ ✅ □ | □ □ □ □ | □ □ □ □ |
+| Replica | room2 | ✅ □ ✅ □ | □ □ □ □ | □ □ □ □ |
+| Replica | office0 | ✅ □ ✅ □ | □ □ □ □ | □ □ □ □ |
+| Replica | office1 | ✅ □ ✅ □ | □ □ □ □ | □ □ □ □ |
+| Replica | office2 | ✅ □ ✅ □ | □ □ □ □ | □ □ □ □ |
+| Replica | office3 | ✅ □ ✅ □ | □ □ □ □ | □ □ □ □ |
+| Replica | office4 | ✅ □ ✅ □ | □ □ □ □ | □ □ □ □ |
+| TUM | freiburg1_desk | ✅ □ ✅ □ | □ □ □ □ | □ □ □ □ |
+| TUM | freiburg1_room | ✅ □ ✅ □ | □ □ □ □ | □ □ □ □ |
+| TUM | freiburg2_xyz | ✅ □ ✅ □ | □ □ □ □ | □ □ □ □ |
+| TUM | freiburg3_long_office_household | ✅ □ ✅ □ | □ □ □ □ | □ □ □ □ |
+| ScanNet | scene0059_00 | ✅ ✅ ✅ □ | — | — |
+| ScanNet | scene0207_00 | ✅ ✅ ✅ □ | — | — |
+| ScanNet | scene0169_00 | ✅ ✅ ✅ □ | — | — |
+| ScanNet | scene0106_00 | □ □ □ □ | — | — |
+| ScanNet | scene0181_00 | □ □ □ □ | — | — |
+| ScanNet | scene0000_00 | □ □ □ □ | — | — |
+| ScanNet | scene0054_00 | □ □ □ □ | — | — |
+| ScanNet | scene0233_00 | □ □ □ □ | — | — |
+
+历史记录位于 `run_records/replica43`、`night01`、`k3_0059`、`k3_0207_0169`。已核对 Seed 43 的 baseline 15 组、SGER_CK3 3 组、SGCR 15 组及联合版 0 组的汇总和主要文件。原有 102 组中的旧 SGER、SCER、旧联合版、K3 和额外 desk2 不计入主表。汇总前再对照输入、评估帧和版本。历史 CK3 三组缺冷启动耗时，保留缺失标记。
+
+### 0.2　执行顺序
+
+| 编号 | 进度 | 工作与约束 |
 |---|---|---|
-| ScanNet 0059、0207、0169 | 每场 3/4 | 仅补 SEBA_SGER_CK3 |
-| ScanNet 0106、0181、0000、0054、0233 | 每场 0/4 | 各跑四组 |
-| Replica room0、room1、room2、office0–4 | 每场 2/4 | 补 CK3 和联合版 |
-| TUM desk、room、xyz、long_office_household | 每场 2/4 | 补 CK3 和联合版，desk2 单列 |
+| A1 | 9/12 | ScanNet 0059 → 0207 → 0169，每场只补联合版，先核验首组双模块事件和性能采样 |
+| A2 | 0/20 | ScanNet 0106 → 0181 → 0000 → 0054 → 0233，每场四组 |
+| A3 | 16/32 | Replica 43，每场补 CK3 和联合版 |
+| A4 | 8/16 | TUM 43，每场补 CK3 和联合版。首轮共 33/80，余 47 组，串行记录性能 |
+| B1 | 0/64 | Replica 42、44 各 32 组，同 seed 四组全做。每次至多并行两组，仅质量 |
+| B2 | 0/32 | TUM 42、44 各 16 组，四组全做。先确认并发显存余量，不足或 OOM 时回退串行，仅质量 |
+| B3 | 待汇总 | 四组分别报告各场景三种子的均值及样本标准差。数据集先在每个 seed 内等权平均场景，再对三轮均值求均值和样本标准差。ScanNet 标明 seed 43 单次结果 |
 
-每次完成验收后更新上表和剩余数，记录失败、重试、未触发及下一项。优先在已具备三组结果的 ScanNet 场景验证联合版。此表仅作计划，不自动派发。
+按阶段估算空间。当前 Replica 每个模式完整八场约 6.5 GiB，仅剩余 80 组 Replica 就约需 65 GiB。开跑前按实际用量复核长序列、缓存和余量，空间不足暂停，禁止自动删除历史结果。
 
-### 0.2　复验与论文交付
+### 0.3　机制归因与补充实验（不计入 176 组）
+
+沿用原定子集，不根据本轮胜负更换场景。统一 seed 43、完整流程、相同输入与评估，复用同协议主表。该子集属于开发后分析，不能称为独立测试集。
+
+| 数据集 | 归因场景 | C1 已有 K3 | C1 待补 K3 | C2 待补 Residual-only |
+|---|---|---:|---:|---:|
+| Replica | room0、office1、office3 | 0 | 3 | 3 |
+| TUM | desk、room | 0 | 2 | 2 |
+| ScanNet | 0059、0181、0000 | 1 | 2 | 3 |
+| 合计 | 8 场 | 1 | 7 | 8 |
+
+- **C1 轨迹侧**　关闭 SGCR，比较 baseline、SGER_K3、SGER_CK3。核对候选数、换边数、前后边数、实际删除集合及 ATE、RPE 和渲染变化。K3 保留语义提名，消融的是动态语义删边。两次完整运行若候选或前端不同，只报告版本差异。缺少边列表时不声称删除集合一致。已有 0207、0169 的 K3 可作补充观察，单列。
+- **C2 地图侧**　关闭所有轨迹模块，比较 baseline、Residual-only、SGCR。纯残差对照禁止语义、分割、SLIC 或语义预筛选，保持采样预算、优化时机、步数及可见性要求可比。验收逐次出生数、精修迁移守恒和同帧渲染质量。若区域聚合也有差异，限定归因范围。
+- **C3 联合贡献**　复用四组，对每项原始指标计算联合版减去两个单模块再加 baseline 的配对交互差，同时报告联合版相对两个单模块的变化。单列 CK3 的 PSNR 退化和 SGCR 是否弥补，避免只报告 ATE。
+- **运行准备**　C1 和 C2 合计预计新增 15 组。K3 在服务器 2 有独立入口，正式归因前核对其配置和日志。Residual-only 统一入口尚未实现，先冻结实现和验收规则，再补准确命令。禁止用旧 K=2 或关闭 SGCR 冒充对照。
 
 | 编号 | 状态 | 内容 | 验收 |
 |---|---|---|---|
-| B1 | 待首轮 | Replica 种子 42、44，baseline 和最终联合版共 32 组 | 每次至多两组，仅质量 |
-| B2 | 待 B1 | TUM 种子 42、44，两个模式共 16 组 | 先验证并发显存，不足退回串行，仅质量 |
-| B3 | 待汇总 | 主矩阵 80 + 48 = 128 组，余 95 组 | Replica、TUM 主对比三种子均值和样本标准差。ScanNet 与消融为单种子 |
-| C1 | 待复核 | 同场景 baseline、SGER_K3、SGER_CK3，核对提名、换边及删边差异 | 仅对可比场景报告增量 |
-| C2 |
-| C2 | [ ] 待设计冻结 | 三数据集 SGCR 语义机制归因，按 0.3 节做纯残差对照和预算核验 | 判断主张能否归因于语义，证据不足时补对照或收窄结论 |
 | G1 | [ ] 中断 | llm01，Splat-SLAM Replica office0。新增 3 组中 SGER 与 J3_v1 已出结果，联合版中断；历史 baseline 待同协议核对 | 旧 SGER 不代替 CK3，汇齐四列，审计实际触发、边数、出生和迁移预算 |
 | G2 | [ ] 待 G1 | Splat-SLAM，Replica 八场 × 原生 baseline、SGER_CK3、SGCR、联合版，种子 43 共 32 组，office0 同协议结果可复用 | 单列迁移差异与结果 |
 | D1 | [ ] 随每批验收 | 资源与预算公平性。第 3–5 节的逐阶段时间、显存、FPS、创建及最终高斯、采样与迁移守恒 | 质量指标与资源代价并排报告，缺监控的组不入效率表 |
@@ -41,15 +88,6 @@
 | D3 | [ ] 待核对 | SOTA 对比。区分官方报告值和本机复跑，核对输入模态、场景、对齐、尺度、评估帧与单位；协议不一致分表 | 形成可追溯来源表，算力不同不直接比较速度 |
 | D4 | [ ] 待设计冻结 | 种子 43，Replica 2 场、ScanNet 2 场、TUM 1 场，约 20～30 组。核心超参数敏感性和同种子重复性。若提升接近运行波动，先重复配对测量；如需阈值结论，预定少量取值，仅改一个因素 | 单独标注探索性结果，不回选主表最优设置 |
 | Z1 | [ ] 待收尾 | 逐表回查原始记录、公开复现命令、配置、代码及模型哈希、场景清单、失败记录、论文方法和图表名称 | 列出尚未支持的论断和限制，完成归档后结项 |
-
-### 0.3　机制归因预案与验收边界
-
-归因预选 Replica room0、office1、office3，ScanNet 0059、0181、0000，TUM desk、room。开跑前冻结，统一种子 43。仅复用同协议结果，每场仅新增一组 Residual-only，共 8 组。仅对所测子集作结论。
-
-- **C1**　复用关闭 SGCR 的 baseline、SGER_K3、SGER_CK3 结果，汇总候选总数、实际换边、净收益、边跨度、触发率及 ATE。报告完整轨迹模块相对基线的效果，无法单独量化语义相对几何重连的贡献。
-- **C2**　baseline、Residual-only、SGCR，关闭所有轨迹模块。纯残差不引入语义、分割、SLIC 或预先经语义筛选的位置。保持原版采样、优化步数、时机、预算上限和可比几何可见性检查。逐次核对出生数、迁移守恒及实际移动数，比较同帧误差、PSNR、SSIM、LPIPS 和机制触发。若去除语义也改变区域聚合方式，结论限于完整语义方案相比纯残差的增量。
-- **互补性**　计算 SEBA_SGER_CK3 − SGER_CK3 − SGCR + baseline，按场景和种子配对，不能跨版本混报。
-- **泛化**　第二系统使用自身原生 baseline、相同评估帧规则和预算。核对已有 baseline 的代码、seed、迭代、输入与指标来源，无法核对则补跑。记录适配改动、未触发场景及失败。单一 office0 只能说明迁移试验表现。
 
 ## 1　ScanNet 开跑前必检
 
@@ -77,6 +115,8 @@
 
 ## 2　实验矩阵与输入
 
+下表含历史兼容开关，主实验仅使用第 0 节指定的四组。
+
 工作目录 /root/autodl-tmp/SEBA-SLAM，环境 hislam2，使用同一张 RTX 4090 D。上游参考 76c833c，SEBA_FINAL 起始版本 ac3daef。每批记录实际 Git 提交、部署差异及修改文件哈希。原始代码、数据、历史结果不覆盖。模型只使用 RGB 预测，不读语义 GT。
 
 | 模式 | 开关 | 输入约束 |
@@ -98,7 +138,7 @@
 
 TUM 为项目扩展。服务器还有 desk2，必须显式传 --scene，避免默认多跑。全序列从 0 开始，不截帧、不跳帧、不用快照。沿用原版默认 buffer = min(1000, N // 10 + 150)。不因方法不同更换参数、迭代数、标定或阈值。
 
-三数据集先统一 43，仅 Replica 和 TUM 主实验两组补 42、44，不能按结果择优。未指定种子仅用于原版默认复核，记 null，单独汇总。记录 Python、NumPy、PyTorch、Open3D 全局种子和 SGCR 内部 43 + 帧号采样规则。固定种子仍可能有 GPU 非确定性。不得把单次结果称为多种子稳定性。
+三数据集先统一 43，Replica 和 TUM 每个场景四组均补 42、44，不能按结果择优。未指定种子仅用于原版默认复核，记 null，单独汇总。记录 Python、NumPy、PyTorch、Open3D 全局种子和 SGCR 内部 43 + 帧号采样规则。固定种子仍可能有 GPU 非确定性。不得把单次结果称为多种子稳定性。
 
 ## 3　串行调度和计时
 
@@ -109,17 +149,69 @@ TUM 为项目扩展。服务器还有 desk2，必须显式传 --scene，避免�
 5. 缓存命中端到端耗时为 T_batch，包含融合同评估。冷启动估算 = T_batch + 该组所需语义生成时间之和，明确标注为估算，不重复计缓存读取。冷启动峰值取各串行阶段峰值最大值，不能相加。吞吐量用 RGB 总帧数 / 对应秒数，明确分母是 demo、纯 SLAM 还是跟踪。所有开销相对同场同 seed baseline 报绝对值和增幅。
 6. 用独立监控进程自启动前至末个子进程退出后每 1 秒采样 NVML 或 nvidia-smi。保留时间、阶段、PID 树、整卡已用 MiB、任务进程合计显存、利用率、温度、功耗、主机内存与 CPU；另记 cgroup CPU 限流增量。记录启动前空闲基线、采样峰值、均值和样本数。进程合计须按同一采样时刻相加再取峰值。整卡峰值、进程峰值、PyTorch allocated/reserved 分列，不能互换。短时尖峰可能漏采。监控丢失或有并发干扰的结果不进效率表。
 
-### 正式运行与资源记录
+### 3.1　首轮 43，串行正式入口
 
-在 SEBA-SLAM 目录下，使用已激活的 hislam2 环境。首次部署下载模型，已有权重时跳过。正式执行器按场景自动准备缺失的缓存，每次只提交一组，遇到同名输出即拒绝运行。服务器 2 使用带 psutil 的 base Python 监控，子进程使用 PATH 中的 hislam2 Python。
+以下为运行模板，文档本身不启动任务。在服务器 2 进入项目目录，加载原环境。仅首次缺权重时才执行 `python scripts/fetch_semantics.py --sger-ck3 --sgcr`。首轮由 record.py 自动准备缺失缓存，按模块记录生成成本，勿预先重复生成。
 
 ```bash
-python scripts/fetch_semantics.py --sger-ck3 --sgcr
-# 新服务器按部署说明准备输入，已准备好的服务器无需重新生成
+cd /root/autodl-tmp/SEBA-SLAM
+source run_records/night01/env.sh
+# 下一项，仅 0059 联合组。通过验收后再换 0207、0169。
 /root/miniconda3/bin/python scripts/record.py scannet --scene scene0059_00 --seed 43 --sger-ck3 --sgcr
 ```
 
-数据集参数也可用 replica 或 tum。仅 CK3 去掉 --sgcr，仅 SGCR 去掉 --sger-ck3，baseline 不传模块参数。独立记录在 `run_records/ck3_final/<数据集>/seed_43/<模式>/<场景>/attempt_XX/`。普通 run_*.py 不采集整机性能。已存在缓存但没有对应生成计时，冷启动估计记缺失。
+四组命令模板以尚未跑过的 0106 为例。仅对缺失项逐条提交，先核验上一组退出码与产物。已有目录会拒绝复用。Replica 使用 `replica --scene room0`，TUM 使用 `tum --scene freiburg1_desk`。
+
+```bash
+/root/miniconda3/bin/python scripts/record.py scannet --scene scene0106_00 --seed 43
+/root/miniconda3/bin/python scripts/record.py scannet --scene scene0106_00 --seed 43 --sger-ck3
+/root/miniconda3/bin/python scripts/record.py scannet --scene scene0106_00 --seed 43 --sgcr
+/root/miniconda3/bin/python scripts/record.py scannet --scene scene0106_00 --seed 43 --sger-ck3 --sgcr
+```
+
+监控解释器需有 psutil，子进程使用 PATH 中的 hislam2 Python。记录目录为 `run_records/ck3_final/<数据集>/seed_43/<模式>/<场景>/attempt_XX/`。若历史缓存无生成计时，冷启动标缺失，不能按零计。
+
+### 3.2　42、44 质量复验
+
+**禁止直接恢复旧的 night01/paired.py**，它只调度旧版两组。record.py 和 collect_result.py 限定首轮 43。下面的 Bash 函数逐次提交一个模式，保留命令、退出码与事件，不启动性能监控。先核对两个缓存，确认与 43 输入一致。普通入口可能跳过已有轨迹，所以先检查同名输出。TUM 先执行 `python scripts/run_tum.py --scene freiburg1_desk --prepare --sger-ck3 --sgcr`，再将参数改为 `tum freiburg1_desk 42`，44 同理。
+
+```bash
+cd /root/autodl-tmp/SEBA-SLAM
+source run_records/night01/env.sh
+python scripts/run_replica.py --scene room0 --prepare --sger-ck3 --sgcr
+
+run_seba_quality() (
+  set -eu
+  case "$1" in replica) dataset=Replica ;; tum) dataset=TUM ;; *) exit 2 ;; esac
+  case "$3" in 42|44) ;; *) exit 2 ;; esac
+  case "$4" in
+    baseline) flags=() ;;
+    SGER_CK3) flags=(--sger-ck3) ;;
+    SGCR) flags=(--sgcr) ;;
+    SEBA_SGER_CK3) flags=(--sger-ck3 --sgcr) ;;
+    *) exit 2 ;;
+  esac
+  dest="outputs/$dataset/seed_$3/$4/$2"
+  [[ ! -e "$dest" && ! -L "$dest" ]] || { echo "已有输出 $dest"; exit 1; }
+  parent="$PWD/run_records/ck3_quality/$dataset/seed_$3/$4/$2"
+  mkdir -p "$parent"
+  export SEBA_RECORD
+  SEBA_RECORD=$(mktemp -d "$parent/attempt_XXXXXXXX")
+  cmd=(python "scripts/run_$1.py" --scene "$2" --seed "$3" "${flags[@]}")
+  printf '%q ' "${cmd[@]}" > "$SEBA_RECORD/commands.txt"
+  rc=0
+  "${cmd[@]}" > "$SEBA_RECORD/console.log" 2>&1 || rc=$?
+  echo "$rc" > "$SEBA_RECORD/exit_code.txt"
+  echo "$SEBA_RECORD"
+  exit "$rc"
+)
+run_seba_quality replica room0 42 baseline
+run_seba_quality replica room0 42 SGER_CK3
+run_seba_quality replica room0 42 SGCR
+run_seba_quality replica room0 42 SEBA_SGER_CK3
+```
+
+以上示例按顺序运行。若并行，在不同终端调用不同任务，禁止重复提交同一输出键。该函数仅负责运行与留痕。批量调度、自动质量汇总尚待适配 CK3，原有质量脚本没有完整的 CK3 双模块检查。完成后按第 4 节单独核验，不以退出码独自判定通过。
 
 ## 4　原生产物和独立审计文件
 
@@ -135,7 +227,7 @@ python scripts/fetch_semantics.py --sger-ck3 --sgcr
 
 按源码检查图像和深度文件索引成对一致。普通渲染集为从 0 开始每 5 帧、关键帧、末帧的去重并集，并非全部输入帧。关键帧指标来自单独的 viewpoint 渲染过程。记录两套实际评估帧 ID 和数量，不能仅凭 renders 文件数反推关键帧结果。四组关键帧不一致时保留原生结果，披露帧集差异，补充同一固定帧集评估另表展示。不能从已有均值推算交集结果。
 
-新增审计材料写到 `run_records/<batch>/<dataset>/<seed>/<mode>/<scene>/attempt_01/`，每次重试递增。以下由执行器或独立记录流程提供，并非上游默认生成。
+Seed 43 新增审计材料写到 `run_records/<batch>/<dataset>/<seed>/<mode>/<scene>/attempt_01/`，保留所有重试。以下由执行器或独立记录流程提供，并非上游默认生成。
 
 | 审计文件 | 内容 |
 |---|---|
@@ -147,11 +239,22 @@ python scripts/fetch_semantics.py --sger-ck3 --sgcr
 
 未开启模块记 N/A；开启但未触发记 0 并解释。未记录的值记缺失，不能伪造。所有轨迹版本 均应同时满足双向成对替换和前后边数相等。SGCR 1× 指逐次实际出生采样等于当次原生抽样，精修原位迁移不增加数量。另报包含原生增密的累计创建、剪枝及最终数量。最终高斯数核对 3dgs_final.ply 的 vertex 数。禁止把 1× 解释成不同运行的最终数量一定相同。
 
+### 4.1　按组验收清单
+
+| 检查项 | 通过条件 |
+|---|---|
+| 身份及输入 | 数据集、场景、seed、模式、实际命令和配置一致，完整处理全部 RGB，未使用快照或旧轨迹。核对缓存、输入清单与 GT |
+| 质量 | 第 4 节原生产物齐全、可读且非空，轨迹有限、ATE 配对数正确，两套渲染 JSON 完整，指标有限，精修步数分别为 Replica 2000、TUM 8000、ScanNet 26000 |
+| 机制 | baseline 不含激活事件。CK3 检查 sger.variant 为 SGER_CK3 且 before 等于 after。SGCR 检查 map_save.native 等于 actual、sgcr.before 等于 after。联合版须同时通过两项。检查累计、剪枝及最终顶点数。零换边须区分无可行候选与模块未加载 |
+| 首轮 43 | 查 performance.json、resources.csv、stages.csv、events.jsonl 和 summary.json。核查返回码、有效采样、外部干扰、阶段耗时、任务峰值与 PyTorch 峰值。旧记录无 performance_valid 时按原始采样复核。效率不合格不混入性能均值 |
+| 复验 42、44 | 查 commands.txt、console.log、exit_code.txt、events.jsonl，逐项验收原生产物、输入配对及机制；另保存质量汇总和核验记录。无需显存与耗时，性能栏标 N/A |
+| 失败与重试 | 暂停该项，记录原因、已完成帧和 attempt。保留失败结果并隔离后再重跑，禁止覆盖已验收目录。验收完成后才更新任务单 |
+
 ## 5　评价与交付
 
 - ATE 使用同一版本 evo_ape tum，-vas 做 Sim(3) 对齐，核对时间匹配容差 0.01 s 及有效配对。保留米制原始 RMSE，主表统一 cm。ScanNet 使用第 1 节有效 GT，Replica/TUM 使用 traj_tum.txt。ATE 变化率 = 100 × (方法 − baseline) / baseline，**负号代表改善**。基线为 0 时只报绝对差。
 - PSNR 用 dB 差值，SSIM、LPIPS 报原值与绝对差，进度表 LPIPS 另报相对变化百分比。PSNR、SSIM 越高越好，ATE、LPIPS 越低越好。Replica 另报原生 mean_l1，缺 GT 深度时不能把默认 0 写成完美深度。Replica 的 TSDF 体素 0.006 m、权重 2，用同次 Sim(3) 对齐后与裁剪网格评估，保留 mean precision、mean recall、recall 原始值和单位。ScanNet 体素 0.015 m，权重 5、10。
 - 验收要求所有子进程退出码为 0、精修步数符合配置、轨迹长度和时间戳正确、配对符合预期、文件可读、指标有限、模块开关与预算可核查。质量、机制、性能分别判定通过与否。失败、OOM、监控中断或异协议重跑均单列，禁止挑最好的一次。修复参数变化影响可比性时整组重测。
-- 每次询问进度只报已完成数/总数、当前场景与方法、阶段、帧数/总帧、显存、异常及预计剩余时间。跟踪进度不等于全流程进度。单场四组齐后给下表，方法值后括号写相对 baseline 的变化。未完成写“待测”。
+- 每次询问进度只报已完成数/总数、当前场景与方法、阶段、帧数/总帧、显存、异常及预计剩余时间。跟踪进度不等于全流程进度。单场四组齐后给对比表，方法值后括号写相对 baseline 的变化。未完成写“待测”。
 - 每批交付实验摘要 Markdown、逐场 CSV、分数据集均值 CSV、资源与机制 CSV、失败及重试清单、原生产物和审计目录索引。先按相同 seed 和场景做配对，再等权平均各场景；多 seed 先算每个 seed 的数据集均值，再报跨 seed 均值及样本标准差。平均逐场百分比与均值变化率分列。注明覆盖数、改善/退化数、最大退化。残缺批次只报共同完成子集，禁止冒充全量。三数据集分开汇总。
 - 每场报告四组质量、耗时、显存和预算。变化百分比先逐场对同 seed baseline 计算，再对已配对场景取算术平均，保留覆盖数。联合版另与两个单模块对比。
