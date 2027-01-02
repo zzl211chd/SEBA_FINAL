@@ -57,8 +57,8 @@
 | A2 | 0/20 | ScanNet 0106 → 0181 → 0000 → 0054 → 0233，每场四组 |
 | A3 | 16/32 | Replica 43，每场补 CK3 和联合版 |
 | A4 | 8/16 | TUM 43，每场补 CK3 和联合版。首轮共 33/80，余 47 组，串行记录性能 |
-| B1 | 0/64 | Replica 42、44 各 32 组，同 seed 四组全做。每次至多并行两组，仅质量 |
-| B2 | 0/32 | TUM 42、44 各 16 组，四组全做。先确认并发显存余量，不足或 OOM 时回退串行，仅质量 |
+| B1 | 0/64 | Replica 42、44 各 32 组，同 seed 四组全做。每批并行 2 组，共 32 批，仅质量 |
+| B2 | 0/32 | TUM 42、44 各 16 组，四组全做。每批并行 2 组，共 16 批，仅质量 |
 | B3 | 待汇总 | 四组分别报告各场景三种子的均值及样本标准差。数据集先在每个 seed 内等权平均场景，再对三轮均值求均值和样本标准差。ScanNet 标明 seed 43 单次结果 |
 
 按阶段估算空间。当前 Replica 每个模式完整八场约 6.5 GiB，仅剩余 80 组 Replica 就约需 65 GiB。开跑前按实际用量复核长序列、缓存和余量，空间不足暂停，禁止自动删除历史结果。
@@ -140,7 +140,7 @@ TUM 为项目扩展。服务器还有 desk2，必须显式传 --scene，避免�
 
 三数据集先统一 43，Replica 和 TUM 每个场景四组均补 42、44，不能按结果择优。未指定种子仅用于原版默认复核，记 null，单独汇总。记录 Python、NumPy、PyTorch、Open3D 全局种子和 SGCR 内部 43 + 帧号采样规则。固定种子仍可能有 GPU 非确定性。不得把单次结果称为多种子稳定性。
 
-## 3　串行调度和计时
+## 3　首轮串行计时与双路质量复验
 
 1. 仅首轮 43 执行本条串行性能要求，复验按第 0 节复验约定。每次只启动一个数据集、一个场景、一个 seed、一个模式。按场景和 seed 配对跑完四组。首轮顺序 baseline → SGER_CK3 → SGCR → SEBA_SGER_CK3，后续场景可事先固定循环轮换以平衡热机影响。上一组的子进程、评估、网格融合和写盘全部完成，显存回落后才启动下一组。整个队列持有独占锁，禁止同时预测、训练、跑其他实验或压缩大型结果。
 2. 启动前检查磁盘、GPU UUID、驱动、功耗上限、温度、空闲显存、后台进程、CPU 配额和线程数。记录 Python、CUDA、PyTorch、Open3D、evo 版本及配置、模型哈希。若预计空间不足暂停，不删除原始结果。每次用全新输出目录，已有 traj_full.txt 可能触发上游跳过，禁止把跳过或断点续跑计为完整性能。
@@ -171,14 +171,15 @@ source run_records/night01/env.sh
 
 监控解释器需有 psutil，子进程使用 PATH 中的 hislam2 Python。记录目录为 `run_records/ck3_final/<数据集>/seed_43/<模式>/<场景>/attempt_XX/`。若历史缓存无生成计时，冷启动标缺失，不能按零计。
 
-### 3.2　42、44 质量复验
+### 3.2　42、44 双路质量复验
 
-**禁止直接恢复旧的 night01/paired.py**，它只调度旧版两组。record.py 和 collect_result.py 限定首轮 43。下面的 Bash 函数逐次提交一个模式，保留命令、退出码与事件，不启动性能监控。先核对两个缓存，确认与 43 输入一致。普通入口可能跳过已有轨迹，所以先检查同名输出。TUM 先执行 `python scripts/run_tum.py --scene freiburg1_desk --prepare --sger-ck3 --sgcr`，再将参数改为 `tum freiburg1_desk 42`，44 同理。
+Replica 和 TUM 各自按 42、44 顺序执行。每批同数据集、同种子、同模式，两个不同场景同时运行。两路都退出再进入下一批，整台服务器最多同时两组。共 96 组、48 批，不纳入性能表。按已测峰值尽量高低配对。TUM 单任务峰值较高，双路能否同时容纳需实测。发生 OOM 时暂停后续批次，保留日志与成功结果，失败项单独重试。
+
+**禁止直接恢复旧的 night01/paired.py**，它只调度旧版两组。record.py 和 collect_result.py 限定首轮 43。下面的 Bash 函数逐次提交一个模式，保留命令、退出码与事件，不启动性能监控。先核对两个缓存，确认与 43 输入一致。普通入口可能跳过已有轨迹，所以先检查同名输出。下例每次调用完成一对场景的四种模式。
 
 ```bash
 cd /root/autodl-tmp/SEBA-SLAM
 source run_records/night01/env.sh
-python scripts/run_replica.py --scene room0 --prepare --sger-ck3 --sgcr
 
 run_seba_quality() (
   set -eu
@@ -205,13 +206,32 @@ run_seba_quality() (
   echo "$SEBA_RECORD"
   exit "$rc"
 )
-run_seba_quality replica room0 42 baseline
-run_seba_quality replica room0 42 SGER_CK3
-run_seba_quality replica room0 42 SGCR
-run_seba_quality replica room0 42 SEBA_SGER_CK3
+run_seba_pair() (
+  set -eu
+  case "$1" in replica|tum) ;; *) exit 2 ;; esac
+  case "$2" in 42|44) ;; *) exit 2 ;; esac
+  [[ "$3" != "$4" ]] || exit 2
+  for scene in "$3" "$4"; do
+    python "scripts/run_$1.py" --scene "$scene" --prepare --sger-ck3 --sgcr
+  done
+  for mode in baseline SGER_CK3 SGCR SEBA_SGER_CK3; do
+    run_seba_quality "$1" "$3" "$2" "$mode" & first=$!
+    run_seba_quality "$1" "$4" "$2" "$mode" & second=$!
+    a=0; b=0
+    wait "$first" || a=$?
+    wait "$second" || b=$?
+    if (( a || b )); then
+      echo "暂停 $mode，退出码 $a / $b" >&2
+      exit 1
+    fi
+  done
+)
+# 分别示例，按阶段单独调用，勿在多个终端同时提交
+run_seba_pair replica 42 room0 office0
+# run_seba_pair tum 42 freiburg1_room freiburg2_xyz
 ```
 
-以上示例按顺序运行。若并行，在不同终端调用不同任务，禁止重复提交同一输出键。该函数仅负责运行与留痕。批量调度、自动质量汇总尚待适配 CK3，原有质量脚本没有完整的 CK3 双模块检查。完成后按第 4 节单独核验，不以退出码独自判定通过。
+每个 seed 内 Replica 八场分四对，TUM 四场分两对，各场只出现一次。以上函数负责双路提交与留痕，失败后仅用 run_seba_quality 补缺失组，先隔离失败输出。跨批自动续跑和质量汇总尚待适配 CK3，原有质量脚本没有完整的 CK3 双模块检查。完成后按第 4 节单独核验，不以退出码独自判定通过。
 
 ## 4　原生产物和独立审计文件
 
