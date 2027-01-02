@@ -7,7 +7,7 @@ flowchart LR
  A[原版 RGB 流与标定] --> B[HI-SLAM2 前端]
  B --> C[关键帧与图约束]
  C --> D[最终全局 BA]
- E[SCER 或 SGER 或关闭] -->|等量重连| D
+ E[SGER_CK3 或 SCER 或 SGER 或关闭] -->|等量重连| D
  B --> F[在线高斯建图]
  D --> G[地图精修]
  F --> G
@@ -17,9 +17,9 @@ flowchart LR
  I --> J[原版 TSDF 与网格评估]
 ```
 
-轨迹侧在 SCER（R57-A，语义覆盖折扣）和 SGER（R57-C，双向语义辨识度）之间选一，或同时关闭。两者共享相同的几何评分规则，在第二轮全局 BA 前等量重连。批处理、语义准备和 demo.py 均拒绝同时启用 --scer 与 --sger。SGCR 在在线建图和精修两阶段工作。轨迹与地图模块都关闭时不导入语义模块，不检查语义权重或缓存。开启后仍使用原版跟踪、建图损失和评估函数。联合运行时更新后的位姿会影响地图，独立开关不代表数值效果彼此独立。
+轨迹开关 `--sger-ck3`、`--sger`、`--scer` 最多选一个，地图开关 `--sgcr` 独立。最终联合版 [SGER_CK3](../SGER_CK3/README.md) + SGCR 写入 `SEBA_SGER_CK3`。旧版 SEBA_SGER、SEBA_SCER 保留原路径。
 
-联合版路径为 SEBA_SGER（SGER + SGCR）和 SEBA_SCER（SCER + SGCR）。详见[六种运行组合](../README.md)。只有权重下载工具可以一次获取两套轨迹模型。运行和准备语义时要分别调用。直接运行 demo.py 时自行指定不同的 --output。
+[实验任务单](SEBA_FINAL_EXPERIMENT_PROTOCOL.md) · [部署说明](DEPLOYMENT.md)
 
 ## 输入
 
@@ -27,11 +27,11 @@ flowchart LR
 
 | 数据集 | 需要的原版或已处理目录 |
 |---|---|
-| Replica | `data/Replica/office0/{colors,depths,traj_tum.txt}` 及 `data/Replica/gt_mesh_culled/office0.ply`，其他场景同理 |
-| ScanNet | `data/ScanNet/scene0059_00/{color,calib.txt,traj.txt}`，保留原版场景筛选 |
+| Replica | `prepared/data/Replica/office0/{colors,depths,traj_tum.txt}` 及 `prepared/data/Replica/gt_mesh_culled/office0.ply`，其他场景同理 |
+| ScanNet | `prepared/data/ScanNet/scene0059_00/{color,calib.txt,traj.txt}`，保留原版场景筛选 |
 | TUM | `data/TUM_RGBD/processed/freiburg1_desk/{colors,calib.txt,traj_tum.txt}`，也支持 `data/TUM/<场景>/` 同样内容 |
 
-ScanNet 若原始名称未补零，需要先在独立输入副本按真实 ID 补零排序并从 pose 重建按 ID 对齐的有效轨迹，保留全部 RGB，只跳过无效 GT。脚本按字符串排序，不自动修复错序。所有组使用同一份输入与 GT，输入变化后重建各自缓存。
+ScanNet 若原始名称未补零，需要先在独立输入副本按真实 ID 补零排序并从 pose 重建按 ID 对齐的有效轨迹，保留全部 RGB，只跳过无效 GT。统一入口优先读取 prepared 视图并拒绝错序。所有组使用同一份输入与 GT，输入变化后重建各自缓存。
 
 ## 准备语义预测
 
@@ -39,33 +39,43 @@ ScanNet 若原始名称未补零，需要先在独立输入副本按真实 ID �
 
 ```bash
 python -m pip install 'transformers==4.44.2' safetensors
-python scripts/fetch_semantics.py --scer --sger --sgcr
+python scripts/fetch_semantics.py --scer --sger --sger-ck3 --sgcr
 python scripts/run_replica.py --scene office0 --prepare --scer
-python scripts/run_replica.py --scene office0 --prepare --sger --sgcr
-python scripts/run_scannet.py --scene scene0059_00 --prepare --sger --sgcr
-python scripts/run_tum.py --scene freiburg1_desk --prepare --sger --sgcr
+python scripts/run_replica.py --scene office0 --prepare --sger-ck3 --sgcr
+python scripts/run_scannet.py --scene scene0059_00 --prepare --sger-ck3 --sgcr
+python scripts/run_tum.py --scene freiburg1_desk --prepare --sger-ck3 --sgcr
 ```
 
 `--prepare` 只生成语义缓存，不启动 SLAM。按需单独使用任一开关。去掉 `--scene 名称` 即处理该数据集的全部入选场景。缓存位于各模块的 `cache/<场景>/<起始帧>/`，不随 seed 重复生成。程序按输入绝对路径、文件名和帧数检查，再复用缓存。如果原地替换 RGB、模型或改变裁剪参数，先移走对应场景旧缓存再生成。预测只使用输入 RGB。
 
-## 完整运行
+## 正式运行与资源记录
 
-每个场景按 baseline、SGER、SCER、SGCR、SEBA_SGER、SEBA_SCER 串行完成六组。以下六条命令使用相同 seed。开始消融前请切回原版 SLAM 环境。
+在 SEBA-SLAM 目录下，使用已激活的 hislam2 环境。首次部署下载模型，已有权重时跳过。正式执行器按场景自动准备缺失的缓存，每次只提交一组，遇到同名输出即拒绝运行。服务器 2 使用带 psutil 的 base Python 监控，子进程使用 PATH 中的 hislam2 Python。
+
+```bash
+python scripts/fetch_semantics.py --sger-ck3 --sgcr
+# 新服务器按部署说明准备输入，已准备好的服务器无需重新生成
+/root/miniconda3/bin/python scripts/record.py scannet --scene scene0059_00 --seed 43 --sger-ck3 --sgcr
+```
+
+数据集参数也可用 replica 或 tum。仅 CK3 去掉 --sgcr，仅 SGCR 去掉 --sger-ck3，baseline 不传模块参数。独立记录在 `run_records/ck3_final/<数据集>/seed_43/<模式>/<场景>/attempt_XX/`。普通 run_*.py 不采集整机性能。已存在缓存但没有对应生成计时，冷启动估计记缺失。
+
+## 直接调用批处理入口
+
+以下为四组参数示例，正式计时使用上面的执行器。旧版开关仍可复现旧路径。
 
 ```bash
 python scripts/run_replica.py --scene office0 --seed 43
-python scripts/run_replica.py --scene office0 --seed 43 --sger
-python scripts/run_replica.py --scene office0 --seed 43 --scer
+python scripts/run_replica.py --scene office0 --seed 43 --sger-ck3
 python scripts/run_replica.py --scene office0 --seed 43 --sgcr
-python scripts/run_replica.py --scene office0 --seed 43 --sger --sgcr
-python scripts/run_replica.py --scene office0 --seed 43 --scer --sgcr
+python scripts/run_replica.py --scene office0 --seed 43 --sger-ck3 --sgcr
 ```
 
 ScanNet 与 TUM 使用相同开关。以下是联合版的单场景例子。
 
 ```bash
-python scripts/run_scannet.py --scene scene0059_00 --seed 43 --sger --sgcr
-python scripts/run_tum.py --scene freiburg1_desk --seed 43 --sger --sgcr
+python scripts/run_scannet.py --scene scene0059_00 --seed 43 --sger-ck3 --sgcr
+python scripts/run_tum.py --scene freiburg1_desk --seed 43 --sger-ck3 --sgcr
 ```
 
 完整数据集的原版调用方式如下。默认不额外设置全局 seed。
@@ -90,7 +100,9 @@ outputs/
 │       ├── SEBA_SCER/
 │       ├── SGER/
 │       ├── SGCR/
-│       └── SEBA_SGER/
+│       ├── SEBA_SGER/
+│       ├── SGER_CK3/
+│       └── SEBA_SGER_CK3/
 │           ├── meshes/
 │           └── office0/
 ├── ScanNet/                      相同层次
@@ -111,4 +123,4 @@ ScanNet 保留 0000、0054、0059、0106、0169、0181、0207、0233 的原版�
 
 ## 核验边界
 
-上游固定在 [76c833c](https://github.com/Willyzw/HI-SLAM2/tree/76c833c7d8ed474f0f3ba18056c1803e032a537f)。核验脚本比较运行脚本去掉开关和路径包装后的语法树、评估与预处理源码、关键配置及 DROID 权重，并检查 36 种输出路由及轨迹互斥。它不能替代真实场景的数值复现。正式消融前应在同一环境用一个场景核对原版和 baseline 的产物清单、评估帧和指标波动。
+上游固定在 [76c833c](https://github.com/Willyzw/HI-SLAM2/tree/76c833c7d8ed474f0f3ba18056c1803e032a537f)。核验脚本比较运行脚本去掉开关和路径包装后的语法树、评估与预处理源码、关键配置及 DROID 权重，并检查 48 种输出路由及轨迹互斥。它不能替代真实场景的数值复现。正式消融前应在同一环境用一个场景核对原版和 baseline 的产物清单、评估帧和指标波动。

@@ -51,6 +51,8 @@ def check():
     for ds in ("Replica", "ScanNet", "TUM"):
         for mode, flags in [
             ("baseline", []),
+            ("SGER_CK3", ["--sger-ck3"]),
+            ("SEBA_SGER_CK3", ["--sger-ck3", "--sgcr"]),
             ("SCER", ["--scer"]),
             ("SEBA_SCER", ["--scer", "--sgcr"]),
             ("SGER", ["--sger"]),
@@ -58,9 +60,10 @@ def check():
             ("SEBA_SGER", ["--sger", "--sgcr"]),
         ]:
             for seed, option in [("seed", []), ("seed_43", ["--seed", "43"])]:
-                with patch.object(sys, "argv", ["check", *flags, *option]), patch(
-                    "variants.subprocess.run"
-                ) as mocked:
+                with (
+                    patch.object(sys, "argv", ["check", *flags, *option]),
+                    patch("variants.subprocess.run") as mocked,
+                ):
                     v = Variant(ds)
                     assert v.out == f"outputs/{ds}/{seed}/{mode}"
                     v.run("python demo.py --imagedir foo")
@@ -74,17 +77,21 @@ def check():
                     ]
     import contextlib, io
 
-    with patch.object(
-        sys, "argv", ["check", "--scer", "--sger"]
-    ), contextlib.redirect_stderr(io.StringIO()):
-        try:
-            Variant("Replica")
-        except SystemExit as exc:
-            assert exc.code == 2
-        else:
-            raise AssertionError("SCER and SGER must be mutually exclusive")
+    from itertools import combinations
+
+    for pair in combinations(["--scer", "--sger", "--sger-ck3"], 2):
+        with (
+            patch.object(sys, "argv", ["check", *pair]),
+            contextlib.redirect_stderr(io.StringIO()),
+        ):
+            try:
+                Variant("Replica")
+            except SystemExit as exc:
+                assert exc.code == 2
+            else:
+                raise AssertionError(pair)
     print(
-        "PASS: native dataset commands, evaluation, weights, 36 output routes and trajectory exclusion"
+        "PASS: native dataset commands, evaluation, weights, 48 output routes and trajectory exclusion"
     )
 
 

@@ -12,3 +12,8 @@ SEBA-SLAM/pretrained_models/*
 !SEBA-SLAM/pretrained_models/droid.pth
 SCER/cache
 SCER/models
+SGER_CK3/cache/
+SGER_CK3/models/
+SEBA-SLAM/run_records/
+SEBA-SLAM/prepared/
+SEBA-SLAM/.predictor/

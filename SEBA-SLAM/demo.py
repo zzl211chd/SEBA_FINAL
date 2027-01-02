@@ -98,6 +98,7 @@ if __name__ == '__main__':
     parser.add_argument("--length", type=int, default=100000, help="number of frames to process")
 
     trajectory = parser.add_mutually_exclusive_group()
+    trajectory.add_argument('--sger-ck3', action='store_true')
     trajectory.add_argument('--sger', action='store_true')
     trajectory.add_argument('--scer', action='store_true')
     parser.add_argument('--sgcr', action='store_true')
@@ -112,12 +113,14 @@ if __name__ == '__main__':
         np.random.seed(args.seed)
         torch.manual_seed(args.seed)
         open3d.utility.random.seed(args.seed)
-    if args.sger or args.scer or args.sgcr:
+    if args.sger_ck3 or args.sger or args.scer or args.sgcr:
         import sys
         from pathlib import Path
         sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-    if args.sger or args.scer:
-        if args.scer:
+    if args.sger_ck3 or args.sger or args.scer:
+        if args.sger_ck3:
+            from SGER_CK3 import Selector
+        elif args.scer:
             from SCER import Selector
         else:
             from SGER import Selector
@@ -126,6 +129,8 @@ if __name__ == '__main__':
         from SGCR import Policy
         policy=Policy(args)
 
+    from seba_audit import event
+    event('tracking')
     hi2 = None
     queue = Queue(maxsize=8)
     reader = Process(target=mono_stream, args=(queue, args.imagedir, args.calib, args.undistort, args.cropborder, args.start, args.length))
@@ -142,7 +147,7 @@ if __name__ == '__main__':
             args.image_size = [image.shape[2], image.shape[3]]
             hi2 = Hi2(args)
 
-            if args.sger or args.scer:
+            if args.sger_ck3 or args.sger or args.scer:
                 hi2.backend.selector=selector
             if args.sgcr:
                 hi2.gs.policy=hi2.gs.gaussians.policy=policy
@@ -163,7 +168,9 @@ if __name__ == '__main__':
 
     reader.join()
 
+    event('terminate')
     traj = hi2.terminate()
     save_trajectory(hi2, traj, args.imagedir, args.output, start=args.start)
 
+    event('saved',kf=list(map(int,hi2.video.tstamp[:hi2.video.counter.value].tolist())),views=list(map(int,hi2.gs.viewpoints.keys())),allocated=torch.cuda.max_memory_allocated(),reserved=torch.cuda.max_memory_reserved())
     print("Done")

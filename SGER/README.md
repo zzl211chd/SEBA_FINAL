@@ -1,6 +1,6 @@
 # SGER · Semantic-Guided Edge Rewiring
 
-轨迹侧提供 [SCER（R57-A，语义覆盖感知）](../SCER/README.md) 与 [SGER（R57-C，双向语义辨识度）](../SGER/README.md) 两个互斥版本。可任选其一搭配 SGCR，输出分别为 `SEBA_SCER` 和 `SEBA_SGER`。
+轨迹开关 `--sger-ck3`、`--sger`、`--scer` 最多选一个，地图开关 `--sgcr` 独立。最终联合版 [SGER_CK3](../SGER_CK3/README.md) + SGCR 写入 `SEBA_SGER_CK3`。旧版 SEBA_SGER、SEBA_SCER 保留原路径。
 
 语义引导图边重构。对应冻结实验 R57-C。[返回运行指南](../SEBA-SLAM/README.md)
 
@@ -41,7 +41,7 @@ python scripts/run_scannet.py --scene scene0059_00 --seed 43 --sger
 直接生成单场景语义时可用下列命令代替对应的 `--prepare`。ScanNet 必须带裁边参数，Replica、TUM 不带。
 
 ```bash
-python ../SGER/prepare.py --imagedir data/ScanNet/scene0059_00/color --cropborder 12 --model ../SGER/models/segformer-b0-ade20k
+python ../SGER/prepare.py --imagedir prepared/data/ScanNet/scene0059_00/color --cropborder 12 --model ../SGER/models/segformer-b0-ade20k
 ```
 
 模型使用 [NVIDIA SegFormer B0 ADE20K](https://huggingface.co/nvidia/segformer-b0-finetuned-ade-512-512)。缓存位于 `SGER/cache/<场景>/0/`。运行期间需预留图评分的临时磁盘及 CPU 内存。检查场景 log.txt 中的 `SGER` 行可查候选数、替换数和最终有向边数。

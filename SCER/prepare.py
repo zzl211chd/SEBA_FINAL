@@ -1,6 +1,9 @@
 """Cache dense ADE20K predictions on HI-SLAM2's BA lattice."""
 
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'SEBA-SLAM'/'.predictor'))
+
 import argparse, json, torch, cv2, numpy as np
 from transformers import SegformerImageProcessor, SegformerForSemanticSegmentation
 

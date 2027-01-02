@@ -68,6 +68,8 @@ def replace(g, plan):
     assert len(before) == len(after) and set(after) == (set(before) - removed) | set(
         new
     )
+    from seba_audit import event
+    event('scer',candidates=plan['cands'],swaps=len(rm),before=len(before),after=len(after))
     print(
         "SCER",
         plan["cands"],

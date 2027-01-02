@@ -11,6 +11,7 @@ class Variant:
     def __init__(self, dataset):
         p = argparse.ArgumentParser()
         trajectory = p.add_mutually_exclusive_group()
+        trajectory.add_argument("--sger-ck3", action="store_true")
         trajectory.add_argument("--sger", action="store_true")
         trajectory.add_argument("--scer", action="store_true")
         p.add_argument("--sgcr", action="store_true")
@@ -20,18 +21,29 @@ class Variant:
             "--prepare", action="store_true", help="Prepare semantic caches only"
         )
         a = self.args = p.parse_args()
-        if a.prepare and not (a.sger or a.scer or a.sgcr):
-            p.error("Select --sger or --scer, optionally with --sgcr, or --sgcr alone")
+        if a.prepare and not (a.sger_ck3 or a.sger or a.scer or a.sgcr):
+            p.error(
+                "Select --sger-ck3, --sger or --scer, optionally with --sgcr, or --sgcr alone"
+            )
         if a.seed is not None and not 0 <= a.seed < 2**31:
             p.error("Seed out of range")
         self.dataset = dataset
-        if a.scer:
-            mode = "SEBA_SCER" if a.sgcr else "SCER"
-        else:
-            mode = ("baseline", "SGER", "SGCR", "SEBA_SGER")[a.sger + 2 * a.sgcr]
-        self.flags = (" --scer" if a.scer else " --sger" if a.sger else "") + (
-            " --sgcr" if a.sgcr else ""
+        self.edge = (
+            "SGER_CK3"
+            if a.sger_ck3
+            else "SCER"
+            if a.scer
+            else "SGER"
+            if a.sger
+            else None
         )
+        mode = self.edge or ("SGCR" if a.sgcr else "baseline")
+        if self.edge and a.sgcr:
+            mode = "SEBA_" + self.edge
+        self.mode = mode
+        self.flags = " --" + self.edge.lower().replace("_", "-") if self.edge else ""
+        if a.sgcr:
+            self.flags += " --sgcr"
         seed = "seed"
         if a.seed is not None:
             seed += f"_{a.seed}"
@@ -39,6 +51,13 @@ class Variant:
         self.out = f"outputs/{dataset}/{seed}/{mode}"
 
     def scenes(self, seqs):
+        if self.dataset == "Replica" and Path("prepared/data/Replica").is_dir():
+            seqs = [str(Path("prepared") / s) for s in seqs if Path(s).is_dir()]
+        if self.dataset == "ScanNet" and Path("prepared/data/ScanNet").is_dir():
+            seqs = [
+                str(Path("prepared") / s) if s.startswith("data/ScanNet/") else s
+                for s in seqs
+            ]
         names = self.args.scene
         if names:
             missing = set(names) - {Path(s).name for s in seqs}
@@ -53,8 +72,17 @@ class Variant:
             rgb = Path(s) / ("color" if self.dataset == "ScanNet" else "colors")
             if not rgb.is_dir():
                 raise FileNotFoundError(rgb)
+            if self.dataset == "ScanNet":
+                files = sorted(os.listdir(rgb))
+                if not files or [int(Path(f).stem) for f in files] != list(
+                    range(len(files))
+                ):
+                    raise SystemExit(
+                        f"Unexpected ScanNet RGB order: {rgb}. Use scripts/prepare_scan.py --verify"
+                    )
             if self.args.prepare:
                 for module, enabled, model in [
+                    ("SGER_CK3", self.args.sger_ck3, "segformer-b0-ade20k"),
                     ("SCER", self.args.scer, "segformer-b0-ade20k"),
                     ("SGER", self.args.sger, "segformer-b0-ade20k"),
                     ("SGCR", self.args.sgcr, "mask2former-swin-base-coco-panoptic"),
@@ -66,7 +94,7 @@ class Variant:
                     if cache.exists():
                         meta = cache / (
                             "meta.json"
-                            if module in ("SGER", "SCER")
+                            if module in ("SGER", "SCER", "SGER_CK3")
                             else "v7_metadata.json"
                         )
                         names = sorted(os.listdir(rgb))
@@ -76,7 +104,9 @@ class Variant:
                             )
                         info = json.loads(meta.read_text())
                         expected = {
-                            f"{i}.npz" if module in ("SGER", "SCER") else f"{i:06d}.npz"
+                            f"{i}.npz"
+                            if module in ("SGER", "SCER", "SGER_CK3")
+                            else f"{i:06d}.npz"
                             for i in range(len(names))
                         }
                         if (
@@ -84,7 +114,7 @@ class Variant:
                             or info.get("names", info.get("rgb_names")) != names
                             or not expected.issubset(os.listdir(cache))
                             or (
-                                module in ("SGER", "SCER")
+                                module in ("SGER", "SCER", "SGER_CK3")
                                 and info["crop"]
                                 != (12 if self.dataset == "ScanNet" else 0)
                             )
@@ -102,7 +132,10 @@ class Variant:
                         "--model",
                         str(root / "models" / model),
                     ]
-                    if module in ("SGER", "SCER") and self.dataset == "ScanNet":
+                    if (
+                        module in ("SGER", "SCER", "SGER_CK3")
+                        and self.dataset == "ScanNet"
+                    ):
                         cmd += ["--cropborder", "12"]
                     subprocess.run(cmd, check=True)
         if self.args.prepare:
@@ -113,4 +146,30 @@ class Variant:
     def run(self, cmd):
         if cmd.startswith("python demo.py "):
             cmd = cmd.replace("python demo.py ", "python demo.py" + self.flags + " ", 1)
-        subprocess.run(cmd, shell=True, check=True)
+        if self.dataset == "Replica" and Path("prepared/data/Replica").is_dir():
+            cmd = cmd.replace(
+                " data/Replica/gt_mesh_culled/",
+                " prepared/data/Replica/gt_mesh_culled/",
+            )
+        if "SEBA_RECORD" in os.environ:
+            import sys
+
+            sys.path.insert(0, str(Path.cwd()))
+            from seba_audit import event
+
+            label = (
+                "demo"
+                if cmd.startswith("python demo")
+                else "evo"
+                if cmd.startswith("evo_")
+                else "tsdf"
+                if "tsdf_integrate.py" in cmd
+                else "recon"
+                if "eval_recon.py" in cmd
+                else "unzip"
+            )
+            event(label, cmd=cmd)
+            subprocess.run(cmd, shell=True, check=True)
+            event(label + "_done")
+        else:
+            subprocess.run(cmd, shell=True, check=True)

@@ -1,5 +1,7 @@
 # SCER · Semantic Coverage-Aware Edge Rewiring
 
+轨迹开关 `--sger-ck3`、`--sger`、`--scer` 最多选一个，地图开关 `--sgcr` 独立。最终联合版 [SGER_CK3](../SGER_CK3/README.md) + SGCR 写入 `SEBA_SGER_CK3`。旧版 SEBA_SGER、SEBA_SCER 保留原路径。
+
 语义覆盖感知图边重构，对应 R57-A。[运行指南](../SEBA-SLAM/README.md) · [另一轨迹版本 SGER](../SGER/README.md) · [地图模块 SGCR](../SGCR/README.md)
 
 ## 算法思想
@@ -70,7 +72,7 @@ python scripts/run_tum.py --scene freiburg1_desk --seed 43 --scer
 也可以直接运行预测器，以下命令替代上述 ScanNet 的准备步骤。
 
 ```bash
-python ../SCER/prepare.py --imagedir data/ScanNet/scene0059_00/color --cropborder 12 --model ../SCER/models/segformer-b0-ade20k
+python ../SCER/prepare.py --imagedir prepared/data/ScanNet/scene0059_00/color --cropborder 12 --model ../SCER/models/segformer-b0-ade20k
 ```
 
 缓存为 `SCER/cache/<场景>/<起始帧>/`。批处理单模块输出为 `outputs/Replica/seed_43/SCER/office0/`，联合输出为 `outputs/Replica/seed_43/SEBA_SCER/office0/`。核对 log.txt 的 SCER 行、候选数量、实际替换对数和有向边总数。禁止与 --sger 同时运行。另一联合版本 SGER + SGCR 写入 `SEBA_SGER/`。

@@ -9,6 +9,9 @@ import argparse
 import json
 import os
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'SEBA-SLAM'/'.predictor'))
+
 
 import numpy as np
 from PIL import Image

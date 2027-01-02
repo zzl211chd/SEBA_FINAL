@@ -2,8 +2,9 @@
 
 **Semantic-Guided Edge Rewiring and Budget-Conserving Gaussian Allocation**
 
-基于 [HI-SLAM2](https://github.com/Willyzw/HI-SLAM2/tree/76c833c7d8ed474f0f3ba18056c1803e032a537f) 的轨迹与建图消融实验。启动目录为 [SEBA-SLAM](SEBA-SLAM/README.md)。轨迹侧有两个互斥版本，地图侧可以独立开关。各模块分别保存自己的模型和语义缓存。
+基于 [HI-SLAM2](https://github.com/Willyzw/HI-SLAM2/tree/76c833c7d8ed474f0f3ba18056c1803e032a537f) 的轨迹与建图消融实验。启动目录为 [SEBA-SLAM](SEBA-SLAM/README.md)。轨迹侧有三个互斥版本，地图侧可以独立开关。各模块分别保存自己的模型和语义缓存。
 
+- [SGER_CK3](SGER_CK3/README.md) 是最终轨迹模块，结合双向语义候选筛选和动态语义覆盖删边。与 SGCR 联合为 **SEBA_SGER_CK3**。
 - [SCER（R57-A）](SCER/README.md) 根据原图已有邻居的语义覆盖程度，对重复类别证据降权。
 - [SGER（R57-C）](SGER/README.md) 根据两端候选分布中的相对辨识度提名关联。
 - [SGCR（J3）](SGCR/README.md) 在原生采样预算下重新分配高斯容量。
@@ -16,20 +17,22 @@
 | SGCR | 关 | SGCR | `--sgcr` |
 | SEBA_SCER | SCER | SGCR | `--scer --sgcr` |
 | SEBA_SGER | SGER | SGCR | `--sger --sgcr` |
+| SGER_CK3 | SGER_CK3 | 关 | `--sger-ck3` |
+| SEBA_SGER_CK3 | SGER_CK3 | SGCR | `--sger-ck3 --sgcr` |
 
-比较两个轨迹版本时，baseline 和 SGCR 可以在相同输入、种子、代码与评估协议下共享。SEBA 有两个联合版本，分别以所用轨迹模块命名。旧目录 `SEBA/` 仅对应 SGER + SGCR，确认配置后将其迁移为 `SEBA_SGER/`。目标已存在时须先逐项核对，禁止覆盖或混合结果。
+[实验任务单与验收规范](SEBA-SLAM/SEBA_FINAL_EXPERIMENT_PROTOCOL.md)采用 baseline、SGER_CK3、SGCR、SEBA_SGER_CK3 四组。SGER、SCER 及其联合版保留历史语义和目录。禁止重命名旧结果充当 CK3。
 
 ## 迁移到已安装 HI-SLAM2 的服务器
 
-在包含 `HI-SLAM2/` 的父目录执行，先激活已能运行原版的环境。下列命令保留 Git 仓库，四个项目目录与 HI-SLAM2 同级。若目标已有同名路径，脚本会停止。
+在包含 `HI-SLAM2/` 的父目录执行，先激活已能运行原版的环境。下列命令保留 Git 仓库，五个项目目录与 HI-SLAM2 同级。若目标已有同名路径，脚本会停止。
 
 ```bash
 set -e
 git clone https://github.com/zzl211chd/SEBA_FINAL.git
-for d in SEBA-SLAM SCER SGER SGCR; do
+for d in SEBA-SLAM SCER SGER SGER_CK3 SGCR; do
   test ! -e "$d" && test ! -L "$d" || { echo "Already exists: $d"; exit 1; }
 done
-cp -a SEBA_FINAL/{SEBA-SLAM,SCER,SGER,SGCR} .
+cp -a SEBA_FINAL/{SEBA-SLAM,SCER,SGER,SGER_CK3,SGCR} .
 cd SEBA-SLAM
 python scripts/link_hislam.py ../HI-SLAM2
 python scripts/check_protocol.py ../HI-SLAM2
@@ -46,6 +49,7 @@ workspace/
 │   ├── pretrained_models/    droid.pth 和两个 Omnidata 权重链接
 │   └── outputs/              本项目独立写入
 ├── SCER/{models,cache}/
+├── SGER_CK3/{models,cache}/
 ├── SGER/{models,cache}/
 └── SGCR/{models,cache}/
 ```

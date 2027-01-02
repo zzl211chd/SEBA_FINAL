@@ -146,6 +146,8 @@ class Hi2:
 
         # global bundle adjustment
         poses_pre = self.video.poses[:self.video.counter.value].clone()
+        from seba_audit import event
+        event('ba')
         self.backend(4)
         self.backend(8)
         del self.backend
@@ -160,5 +162,6 @@ class Hi2:
         self.video.poses[:self.video.counter.value] = torch.tensor(updated_poses[:,1:])
 
         traj_full = self.traj_filler(self.images)
+        event('render')
         self.gs.eval_rendering(self.images, self.args.gtdepthdir, traj_full.matrix().data, self.video.tstamp[:self.video.counter.value].to(device='cpu'))
         return traj_full.inv().data.cpu().numpy()

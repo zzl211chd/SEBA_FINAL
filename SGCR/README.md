@@ -1,6 +1,6 @@
 # SGCR · Semantic-Guided Capacity Reallocation
 
-轨迹侧提供 [SCER（R57-A，语义覆盖感知）](../SCER/README.md) 与 [SGER（R57-C，双向语义辨识度）](../SGER/README.md) 两个互斥版本。可任选其一搭配 SGCR，输出分别为 `SEBA_SCER` 和 `SEBA_SGER`。
+轨迹开关 `--sger-ck3`、`--sger`、`--scer` 最多选一个，地图开关 `--sgcr` 独立。最终联合版 [SGER_CK3](../SGER_CK3/README.md) + SGCR 写入 `SEBA_SGER_CK3`。旧版 SEBA_SGER、SEBA_SCER 保留原路径。
 
 语义引导高斯容量重分配。对应冻结实验 J3。[返回运行指南](../SEBA-SLAM/README.md)
 
@@ -45,7 +45,7 @@ python scripts/run_scannet.py --scene scene0059_00 --seed 43 --sgcr
 下列命令可替代对应场景的 `--prepare`。在原始 RGB 上生成预测，ScanNet 的裁边由读取阶段执行。
 
 ```bash
-python ../SGCR/prepare.py --imagedir data/Replica/office0/colors --model ../SGCR/models/mask2former-swin-base-coco-panoptic
+python ../SGCR/prepare.py --imagedir prepared/data/Replica/office0/colors --model ../SGCR/models/mask2former-swin-base-coco-panoptic
 ```
 
 缓存位于 `SGCR/cache/<场景>/0/`，包括 v7_metadata.json 和逐帧 npz。场景 log.txt 中的 `SGCR` 行记录在线替换数、精修迁移数和迁移前后高斯数。缺失预测会报错，不静默降级成 baseline。与 SGER 联用时同时传入两个开关。

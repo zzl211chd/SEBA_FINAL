@@ -48,7 +48,7 @@ class DPT(BaseModel):
         self.pretrained, self.scratch = _make_encoder(
             backbone,
             features,
-            True, # Set to true of you want to train from scratch, uses ImageNet weights
+            False, # Omnidata ckpt loads full weights; avoid HF download in offline env
             groups=1,
             expand=False,
             exportable=False,

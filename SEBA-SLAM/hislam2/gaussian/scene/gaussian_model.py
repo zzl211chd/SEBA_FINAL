@@ -143,8 +143,10 @@ class GaussianModel:
         )
         full_cloud = pcd_tmp
         pcd_tmp = pcd_tmp.random_down_sample(1.0 / downsample_factor)
+        self.native_births=getattr(self,"native_births",0)+len(pcd_tmp.points)
         if hasattr(self,'policy'):
             pcd_tmp = self.policy.sample(cam,full_cloud,pcd_tmp,W2C)
+        self.actual_births=getattr(self,'actual_births',0)+len(pcd_tmp.points)
         del full_cloud
         new_xyz = np.asarray(pcd_tmp.points)
         new_rgb = np.asarray(pcd_tmp.colors)
@@ -448,8 +450,7 @@ class GaussianModel:
         new_kf_ids=None,
         new_n_obs=None,
     ):
-        if hasattr(self,'policy'):
-            self.created = getattr(self,'created',0) + len(new_xyz)
+        self.created = getattr(self,'created',0) + len(new_xyz)
         d = {
             "xyz": new_xyz,
             "f_dc": new_features_dc,

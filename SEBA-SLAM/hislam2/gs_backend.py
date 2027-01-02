@@ -131,7 +131,13 @@ class GSBackEnd(mp.Process):
                     gtdepth=viewpoint.depth.numpy()))
 
     def finalize(self):
+        from seba_audit import event
+        event('refine',steps=int(self.gaussians.max_steps))
         self.color_refinement(iteration_total=self.gaussians.max_steps)
+        g=self.gaussians
+        audit=dict(created=int(g.created),final=len(g.get_xyz),native=int(g.native_births),actual=int(g.actual_births))
+        if hasattr(self,'policy'):audit['sgcr']=dict(self.policy.events)
+        event('map_save',**audit)
         self.gaussians.save_ply(f'{self.save_dir}/3dgs_final.ply')
 
         poses_cw = []
